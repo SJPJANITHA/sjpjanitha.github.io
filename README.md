@@ -1,0 +1,22 @@
+# Janitha Samaraweera, portfolio
+
+Live at https://sjpjanitha.github.io/
+
+A static site with no build step and no dependencies. GitHub Pages serves the files as they are.
+
+| File | What it does |
+| --- | --- |
+| `index.html`, `style.css` | The page and its look |
+| `dive.js` | Draws the sea and seabed (WebGL) from `seabed.png`. `SURVEYS` lists the survey that runs at each stop |
+| `site.js` | Soundings, the survey planner and page controls |
+| `chat-facts.js` | Everything Echo, the assistant, knows. Edit the answers here |
+| `chat.js` | Echo's chat panel and the contact options |
+| `fonts/` | Archivo, under the SIL Open Font License |
+
+Echo runs in the visitor's browser. Nothing typed into it is sent or stored.
+
+After changing `chat-facts.js`, run `node tests/talks.mjs`. To look at the site on your own computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
+
+Seabed data: NOAA ETOPO1 and USGS, served as Terrain Tiles. Not for navigation.
+
+© 2027 Janitha Samaraweera. All rights reserved, except the fonts.

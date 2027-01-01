@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Janitha Samaraweera, hydrographic and land surveyor</title>
+<meta name="description" content="Practical geospatial solutions by Janitha Samaraweera: bathymetric maps, web maps and custom tools for marine and land projects.">
+<meta name="theme-color" content="#053746">
+<link rel="canonical" href="https://sjpjanitha.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sjpjanitha.github.io/">
+<meta property="og:image" content="https://sjpjanitha.github.io/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Janitha Samaraweera, hydrographic and land surveyor">
+<meta property="og:description" content="Bathymetric maps, web maps and custom geospatial tools that solve real problems.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23053746'/%3E%3Cpath d='M16 5v5M16 10L5 27M16 10l11 17M16 10v17' stroke='%23fff' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#about">Skip to content</a>
+<canvas id="sea" aria-hidden="true"></canvas>
+<div id="places" aria-hidden="true"></div>
+<div id="sounding" role="status"></div>
+<div id="track" aria-hidden="true"><b></b><span></span><canvas width="140" height="34"></canvas></div>
+
+<header>
+  <a class="name" href="#surface">Janitha Samaraweera</a>
+  <button id="menu" aria-expanded="false" aria-controls="rail">Menu</button>
+  <a class="btn" href="#contact">Contact me</a>
+</header>
+<nav id="rail" aria-label="Sections"><p id="depth" aria-hidden="true"><span>Surface</span></p><ul></ul></nav>
+
+<main>
+<section id="surface" data-cam="surface" data-side="1" data-nav="Surface">
+  <div class="text">
+    <h1>Geospatial innovation, grounded in the seabed</h1>
+    <p class="lead">I’m Janitha Samaraweera, a hydrographic and land surveyor in Sri Lanka. From depth maps to custom web platforms, I turn marine and geospatial ideas into solutions people can use.</p>
+    <p class="acts"><a class="btn" href="#services">See what I can do for you</a></p>
+    <a class="now" href="#hydai" aria-label="Building now: HyDAI LK, a survey office in one browser tab. See how it works">
+      <span class="now-text"><span class="now-tag">Building now</span><strong>HyDAI LK</strong><span class="now-line">A survey office in one browser tab</span><span class="now-stages"></span></span>
+      <span class="now-shot"><img src="img/hydai-plan.webp" width="838" height="1520" alt=""></span>
+    </a>
+    <p class="hint">Scroll to dive. Tap the sea to take a sounding.</p>
+  </div>
+</section>
+
+<section id="about" data-cam="about" data-side="1" data-nav="About">
+  <div class="about">
+    <img src="img/janitha.jpg" width="1000" height="1000" alt="Janitha Samaraweera, smiling, in a dark blazer and light blue shirt">
+    <div class="text">
+      <h2>From field problems to working geospatial tools</h2>
+      <p>Good geospatial work starts with a real problem: a site to plan, a messy file, a survey with gaps. I find what is missing, then build the map, workflow or tool that fixes it.</p>
+      <p>I work across hydrographic and land survey, satellite imagery, GIS and machine learning, so your project can go from raw data to a usable result in one place. My hydrographic training meets the international FIG/IHO/ICA Category B standard.</p>
+    </div>
+  </div>
+</section>
+
+<div id="log">
+  <section id="applications" data-cam="colombo" data-side="-1" data-nav="Applications">
+    <article class="stop">
+      <h2>Where I put geospatial to work</h2>
+      <h3>Ports and harbours</h3>
+      <h4>The problem</h4>
+      <p>Dredging and construction teams need to know the shape of the seabed as the work moves on.</p>
+      <h4>What I do</h4>
+      <p>Single beam, multibeam and RTK-GNSS surveys, corrected for tide and sound velocity, then turned into clean depth grids for progress and quality checks.</p>
+    </article>
+  </section>
+  <section data-cam="trincomalee" data-side="1">
+    <article class="stop">
+      <h3>Coastal planning</h3>
+      <h4>The problem</h4>
+      <p>Many people want to use the same strip of coast, and planners have to weigh it all.</p>
+      <h4>What I do</h4>
+      <p>Field data and spatial analysis, brought together in zoning maps that planners can read and act on.</p>
+    </article>
+  </section>
+  <section data-cam="mannar" data-side="-1">
+    <article class="stop">
+      <h3>Shallow water, mapped from space</h3>
+      <h4>The problem</h4>
+      <p>Very shallow water is slow and costly to survey by boat.</p>
+      <h4>What I built</h4>
+      <p>A physics-based workflow for satellite-derived bathymetry. It joins radiative transfer simulations (HYDROPT) with Random Forest regression on Sentinel-2, MODIS-Aqua and ICESat-2 data.</p>
+      <p>The model reads depth from the water’s bio-optical properties, the way light fades with depth, and spectral indices.</p>
+      <h4>The result</h4>
+      <dl class="fit"><div><dt>map resolution</dt><dd>10 m</dd></div><div><dt>error (RMSE)</dt><dd>&lt; 0.61 m</dd></div><div><dt>fit (R²)</dt><dd>0.87</dd></div></dl>
+      <p>Validated against independent ICESat-2 tracks.</p>
+      <h4>The paper, under review</h4>
+      <p><cite>Physics-based hybrid machine learning for satellite-derived bathymetry in shallow coastal waters: A case study in Mannar, Sri Lanka</cite> (2025)</p>
+    </article>
+  </section>
+  <section data-cam="sevanagala" data-side="1">
+    <article class="stop">
+      <h3>Farms and plantations</h3>
+      <h4>The problem</h4>
+      <p>Field teams still need maps where there is no signal.</p>
+      <h4>What I do</h4>
+      <p>A mobile GIS app that works fully offline, so teams can find and manage their fields anywhere.</p>
+    </article>
+  </section>
+  <section data-cam="belihuloya" data-side="-1">
+    <article class="stop">
+      <h3>Land and engineering surveys</h3>
+      <h4>The problem</h4>
+      <p>A design is only as good as the ground measurements under it.</p>
+      <h4>What I do</h4>
+      <p>Topographic surveys, setting-out and levelling with GNSS, total station and digital level, delivered ready for CAD and GIS.</p>
+    </article>
+  </section>
+</div>
+
+<section id="hydai" data-cam="hydai" data-side="0" data-nav="HyDAI LK">
+  <div class="hydai">
+    <div>
+      <h2>HyDAI LK, a survey office in one browser tab</h2>
+      <p class="lead">My platform for hydrographic teams. It carries a survey from the first sketch on the map to the client handoff, with nothing to install.</p>
+      <div role="tablist" aria-label="Survey stages" id="stages"></div>
+      <div role="tabpanel" id="stage" tabindex="0"></div>
+      <p class="acts"><a class="btn" href="https://hydai-lk.netlify.app/" target="_blank" rel="noopener">Open HyDAI LK</a><a class="link" href="#contact" data-need="A demo of HyDAI LK">Ask me for a demo</a></p>
+    </div>
+    <figure><img id="shot" width="838" height="1520" src="img/hydai-plan.webp" alt=""></figure>
+  </div>
+</section>
+
+<section id="swath" data-cam="swath" data-side="0" data-nav="Try a survey">
+  <div class="swath">
+    <div>
+      <h2>Plan a survey yourself</h2>
+      <p>A multibeam sonar sees a strip of seabed. Shallow water makes that strip narrow, so the boat runs more lines. Change the depth and see what a square kilometre takes.</p>
+      <label for="d">Water depth <output id="dO"></output></label><input id="d" type="range" min="5" max="100" value="30">
+      <label for="a">Beam angle <output id="aO"></output></label><input id="a" type="range" min="60" max="140" step="5" value="120">
+      <label for="o">Overlap between lines <output id="oO"></output></label><input id="o" type="range" min="0" max="50" step="5" value="20">
+    </div>
+    <div><canvas id="fan" role="img" aria-label="Survey lines covering one square kilometre"></canvas><p id="plan" aria-live="polite"></p><p class="fine">Assumes a flat seabed. Real plans also allow for slope, currents and turns.</p></div>
+  </div>
+</section>
+
+<div class="sheet">
+<section id="services" data-cam="services" data-side="0" data-nav="Services">
+  <h2>What I can make for you</h2>
+  <p class="lead">Hydrography is my main field, but the same tools serve land survey, engineering, agriculture and research.</p>
+  <article class="main">
+    <figure id="plot"><img src="img/chart-colombo.svg" width="640" height="640" loading="lazy" alt="Bathymetric chart of the shelf off Colombo with depth contours and soundings"></figure>
+    <div>
+      <h3>Bathymetric maps and depth contours</h3>
+      <p>Send me your soundings and get back a clean depth map with contours you can check.</p>
+      <ul><li>Duplicates removed and depth spikes flagged</li><li>Contours in shapefile or DXF, surfaces in GeoTIFF</li><li>Cross sections, 3D views and volumes</li><li>A clear note on the method and any gaps</li></ul>
+      <a class="btn" href="https://www.fiverr.com/s/mmDme1Z" target="_blank" rel="noopener">See the mapping gig on Fiverr</a>
+      <p class="fine">The chart shown is a sample made from open data of the shelf off Colombo.</p>
+    </div>
+  </article>
+  <div class="pair">
+    <article>
+      <h3>Custom GIS software, Python scripts and QGIS plugins</h3>
+      <p>Still doing the same survey task by hand? I build a tool that does it for you, from one script to a small browser platform. You get tested, commented source code and setup steps in plain English.</p>
+      <a class="btn" href="https://www.fiverr.com/s/xrDreQx" target="_blank" rel="noopener">See the software gig on Fiverr</a>
+    </article>
+    <article>
+      <h3>Interactive web maps and GIS dashboards</h3>
+      <p>Your spreadsheet, KML, shapefile or survey data becomes a map that opens in any browser. It can include search, filters, charts, measuring and your own colours and logo.</p>
+      <a class="btn" href="https://www.fiverr.com/s/EmEmX4K" target="_blank" rel="noopener">See the web map gig on Fiverr</a>
+    </article>
+  </div>
+  <p class="other">Need something else that involves a map, a coordinate or a depth? <a href="#contact" data-need="Something else">Ask me about it</a></p>
+</section>
+<section id="unsurveyed" data-cam="services" data-side="0">
+  <div><h2>Unsurveyed</h2><p>On a nautical chart, blank space means nobody has sounded it yet. My next projects will be charted here.</p></div>
+</section>
+</div>
+
+<section id="toolkit" data-cam="toolkit" data-side="0" data-nav="Toolkit">
+  <h2>What I bring on board</h2>
+  <div class="kit">
+    <div><h3>Instruments</h3><p>Multibeam and single beam echosounders, GNSS, total station, digital and auto levels</p></div>
+    <div><h3>Survey and GIS software</h3><p>HYPACK, AutoCAD, Civil 3D, ArcGIS, QGIS, ERDAS, SNAP, Google Earth Engine</p></div>
+    <div><h3>Code and models</h3><p>Python, NumPy, Pandas, Matplotlib, Scikit-learn, TensorFlow</p></div>
+    <div><h3>Methods</h3><p>Satellite image processing, UAV photogrammetry, spatial analysis, machine learning for GIS</p></div>
+  </div>
+  <h3>Qualifications</h3>
+  <ul class="certs"><li><b>B.Sc. (Hons) Surveying Sciences</b>Hydrographic Surveying, FIG/IHO/ICA Category B</li><li><b>HYPACK General Certification Examination</b>Hypack, Xylem</li><li><b>HYPACK Multibeam Certification Examination Module</b>Hypack, Xylem</li><li><b>Fundamentals of Hydrographic Survey</b>International Hydrographic Organization</li><li><b>Fundamentals of Chart Production</b>International Hydrographic Organization</li><li><b>AI/ML Engineer, Stages 1 and 2</b>Centre for Open and Distance Education, SLIIT</li><li><b>Introduction to Remote Sensing</b>GIS and Earth Observation University</li></ul>
+</section>
+
+<section id="contact" data-cam="contact" data-side="1" data-nav="Contact">
+  <div class="text">
+    <h2>You have reached the seabed. Tell me what you need mapped.</h2>
+    <fieldset><legend>I’m looking for</legend><div id="needs"></div></fieldset>
+    <p class="acts"><a class="btn" id="mail" href="mailto:sjpjanitha@gmail.com">Write the email</a><button class="link" id="copy">Copy my address</button></p>
+    <p class="address">sjpjanitha@gmail.com</p>
+    <ul class="links"><li><a href="https://www.linkedin.com/in/janitha-samaraweera-445bb4224/" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="https://github.com/SJPJANITHA" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://www.fiverr.com/luckyy_j" target="_blank" rel="noopener">Fiverr</a></li></ul>
+  </div>
+</section>
+</main>
+<footer><p>© 2027 Janitha Samaraweera</p><p>The seabed on this page is real: open elevation data from NOAA (ETOPO1) and USGS, served as Terrain Tiles. Heights are exaggerated about 11 times. The survey runs are simulated, and boats, drones and satellites are not to scale. Not for navigation.</p></footer>
+<button id="ask" aria-expanded="false" aria-controls="echo">Ask a question</button>
+<div id="greet" hidden><button id="greet-open">Hello. Have a survey, map or software question? Ask me and I’ll answer right away.</button><button id="greet-x">Dismiss</button></div>
+<section id="echo" role="dialog" aria-labelledby="echo-name" tabindex="-1" hidden>
+  <div class="echo-top"><p><strong id="echo-name">Echo</strong>Automatic assistant, not Janitha</p><button id="echo-x">Close</button></div>
+  <div id="talk" role="log" aria-live="polite"></div>
+  <form id="say"><input id="q" maxlength="600" autocomplete="off" enterkeyhint="send" aria-label="Your question" placeholder="Type your question"><button>Send</button></form>
+  <div class="echo-foot"><button id="note" class="link">Contact Janitha</button><p>Echo works inside this page. What you type isn’t sent to anyone.</p></div>
+</section>
+<script src="dive.js"></script>
+<script src="site.js"></script>
+<script src="chat-facts.js"></script>
+<script src="chat.js"></script>
+</body>
+</html>
