@@ -1,11 +1,11 @@
 /* The dive: Sri Lanka and its seabed in raw WebGL2, no libraries. Each part of the page runs a survey of its own over the real ground:
    satellite passes, multibeam lines, a drone flight, and raw points turning into a mesh, a surface and a chart. SURVEYS lists them.
-   seabed.png holds real elevations: metres + 10000, high byte in red, low byte in green. */
+   seabed.webp (lossless) holds real elevations: metres + 10000, high byte in red, low byte in green. */
 const Dive = (() => {
   const W = 78.4, E = 84, S = 4.9, N = 10.5, SIZE = 100, K = 0.0018; // K: scene units per metre (about 11x vertical exaggeration)
   const x = lon => ((lon - W) / (E - W) - .5) * SIZE, z = lat => ((N - lat) / (N - S) - .5) * SIZE;
   const lonOf = X => W + (X / SIZE + .5) * (E - W), latOf = Z => N - (Z / SIZE + .5) * (N - S);
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), still = { paused: false, get matches() { return this.paused || calm.matches; } };
 
   // Where the camera is for each part of the page: [lon, lat, height], then where it looks.
   const VIEWS = {
@@ -48,7 +48,7 @@ const Dive = (() => {
     vec2 q=local(p); float i=floor(q.y/uRun.y+uRun.z*.5); if(uMode.y<=0.||i<0.||i>=uRun.z||abs(q.x)>uRun.x) return -1.;
     float s=q.x/uRun.x*.5+.5; if(mod(i,2.)>.5) s=1.-s; return uRun.w-i-s; }
   vec2 uvOf(vec2 p){ return p/${SIZE}.+.5; }
-  float hAt(vec2 p){ vec2 u=uvOf(p); vec2 o=max(abs(u-.5)-.498,0.); float e=length(o)*40.; return mix(texture(uH,clamp(u,.002,.998)).r,-4000.,clamp(e*8.,0.,1.)); }
+  float hAt(vec2 p){ vec2 u=uvOf(p); vec2 o=max(abs(u-.5)-.498,0.); float e=length(o)*40.; return mix(textureLod(uH,clamp(u,.002,.998),0.).r,-4000.,clamp(e*8.,0.,1.)); }
   `;
   const PAINT = `
   vec3 spectrum(float d){ // the depth colours a multibeam display uses: red is shoal, violet is deep
@@ -88,7 +88,7 @@ const Dive = (() => {
   const LAND_F = COMMON + PAINT + `
   in vec3 vP; in float vH; out vec4 o;
   void main(){
-    vec3 n=normalize(texture(uN,uvOf(vP.xz)).rgb*2.-1.); float dist=distance(vP,uCam); vec3 c;
+    vec3 n=normalize(textureLod(uN,uvOf(vP.xz),0.).rgb*2.-1.); float dist=distance(vP,uCam); vec3 c;
     if(vH>0.&&uUnder<.5){
       float sun=clamp(dot(n,normalize(vec3(-.55,.62,-.4))),0.,1.);
       c=mix(vec3(.945,.875,.66),vec3(.80,.66,.40),smoothstep(0.,1700.,vH)); // chart buff
@@ -123,7 +123,7 @@ const Dive = (() => {
     float h=min(hAt(vP.xz),-.01), d=mix(-h,4000.,smoothstep(38.,49.,max(abs(vP.x),abs(vP.z)))); // the data ends in open sea, without an edge
    
     vec3 c=mix(vec3(.45,.80,.74),vec3(.10,.50,.54),1.-exp(-d/70.)); c=mix(c,vec3(.02,.215,.275),1.-exp(-d/1500.));
-    vec2 u=uvOf(vP.xz); if(all(lessThan(abs(u-.5),vec2(.498)))){ vec3 b=texture(uN,u).rgb*2.-1.; float s=dot(normalize(b),normalize(vec3(-.55,.62,-.4)))-.62; c*=1.+s*.75*(1.-smoothstep(36.,48.,length(vP.xz-vec2(-6.,-2.)))); c+=line(h,1000.)*vec3(.10,.17,.16)*.5; }
+    vec2 u=uvOf(vP.xz); if(all(lessThan(abs(u-.5),vec2(.498)))){ vec3 b=textureLod(uN,u,0.).rgb*2.-1.; float s=dot(normalize(b),normalize(vec3(-.55,.62,-.4)))-.62; c*=1.+s*.75*(1.-smoothstep(36.,48.,length(vP.xz-vec2(-6.,-2.)))); c+=line(h,1000.)*vec3(.10,.17,.16)*.5; }
     float spec=pow(clamp(dot(reflect(-normalize(vec3(-.35,.75,-.75)),n),v),0.,1.),90.); 
     spec*=mix(.3,1.,smoothstep(15.,50.,uCam.y)); c+=spec*vec3(1.,.95,.82)*.55; c+=(w-.85)*.035;
     vec4 p=ping(vP.xz,h); c=mix(c,p.rgb,p.a*.9);
@@ -180,13 +180,17 @@ const Dive = (() => {
   const model = parts => { const out = []; for (const [x, y, z, a, b, c, col, nose] of parts) { const v = (i, j, k) => [x + i * a, y + j * b, z + k * c * (i > 0 ? nose : 1)];
     for (const [p, q, r, s] of [[[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1]], [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], [[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]], [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]], [[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]], [[-1, -1, -1], [-1, 1, -1], [-1, 1, 1], [-1, -1, 1]]]) for (const e of [p, q, r, p, r, s]) out.push(...v(...e), ...col); } return new Float32Array(out); };
 
-  let gl, cv, H, R, P = {}, geo = {}, M = new Float32Array(16), cam = null, view = null, pingS = null, scale = 1, running = false, onFrame = () => {}, dirty = true;
+  let gl, cv, H, R, P = {}, geo = {}, M = new Float32Array(16), cam = null, view = null, pingS = null, scale = 1, running = false, lost = true, wanted = false, onFrame = () => {}, dirty = true, vw = 1, vh = 1;
   const mouse = [0, 0], sway = [0, 0];
 
-  const prog = (v, f) => { const p = gl.createProgram();
-    for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); }
-    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
-    const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k] = gl.getUniformLocation(p, k); } return { p, u }; };
+  // Shaders are handed over all at once and built in the background. Asking about one before it is done would freeze the page until it is.
+  const prog = (v, f) => { const p = gl.createProgram(); p.parts = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); return h; }); gl.linkProgram(p); return p; };
+  const built = async all => { const ext = gl.getExtension('KHR_parallel_shader_compile'), out = {};
+    for (const k in all) { const p = all[k]; while (ext && !gl.isContextLost() && !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 12));
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(p.parts.map(h => gl.getShaderInfoLog(h)).join('') || gl.getProgramInfoLog(p) || 'The graphics were lost');
+      const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k] = gl.getUniformLocation(p, k); } out[k] = { p, u }; if (!ext) await rest(); }
+    return out; };
+  const rest = () => new Promise(r => setTimeout(r)); // lets the page scroll and paint between two pieces of work
   const buffer = (data, size) => { const a = gl.createVertexArray(); gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, size, gl.FLOAT, false, 0, 0); return a; };
   const texture = (unit, inner, fmt, type, data) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, inner, R, R, 0, fmt, type, data);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
@@ -194,29 +198,43 @@ const Dive = (() => {
   const elevation = (X, Z) => { const c = (X / SIZE + .5) * (R - 1), r = (Z / SIZE + .5) * (R - 1); if (!(c >= 0 && r >= 0 && c < R - 1 && r < R - 1)) return null;
     const i = c | 0, j = r | 0, f = c - i, g = r - j, q = j * R + i; return (H[q] * (1 - f) + H[q + 1] * f) * (1 - g) + (H[q + R] * (1 - f) + H[q + R + 1] * f) * g; };
 
-  async function init(canvas) {
+  // ready runs each time the scene can be drawn: at the start, and again if the device took the graphics away and gave them back
+  async function init(canvas, ready) {
     cv = canvas; gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw Error('WebGL2 is not available');
-    const im = new Image(); im.src = 'seabed.png'; await im.decode(); R = im.width;
-    const c2 = new OffscreenCanvas(R, R).getContext('2d', { willReadFrequently: true }); c2.drawImage(im, 0, 0); const px = c2.getImageData(0, 0, R, R).data;
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; running = false; document.documentElement.classList.add('flat'); });
+    let work = Promise.resolve(); const begin = () => work = work.catch(() => {}).then(load).then(() => { if (gl.isContextLost()) throw Error('The graphics were lost'); lost = false; frames = slow = 0; ready(); run(wanted); });
+    cv.addEventListener('webglcontextrestored', () => begin().catch(e => console.warn('The 3D sea could not restart:', e.message)));
+    addEventListener('resize', () => dirty = true); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse[0] = e.clientX / innerWidth - .5; mouse[1] = e.clientY / innerHeight - .5; } }, { passive: true });
+    return begin();
+  }
+  async function load() { // everything the graphics chip holds
+    const im = new Image(); im.src = 'seabed.webp?v=2'; const ground = im.decode(); ground.catch(() => {});
+    const shaders = { land: prog(LAND_V, LAND_F), sea: prog(SEA_V, SEA_F), snow: prog(SNOW_V, SNOW_F), dot: prog(DOT_V, DOT_F), fan: prog(FAN_V, FAN_F), body: prog(BODY_V, BODY_F) };
+    await ground; R = im.width;
+    const flat = document.createElement('canvas'); flat.width = flat.height = R; const c2 = flat.getContext('2d', { willReadFrequently: true }); c2.drawImage(im, 0, 0); const px = c2.getImageData(0, 0, R, R).data;
     H = new Float32Array(R * R); for (let i = 0; i < H.length; i++) H[i] = px[i * 4] * 256 + px[i * 4 + 1] - 10000;
-    const nr = new Uint8Array(R * R * 4), cell = SIZE / (R - 1);
-    for (let j = 0; j < R; j++) for (let i = 0; i < R; i++) { const q = j * R + i, l = H[q - (i > 0)], r = H[q + (i < R - 1)], u = H[q - (j > 0 ? R : 0)], d = H[q + (j < R - 1 ? R : 0)];
-      const nx = (l - r) * K / (2 * cell), nz = (u - d) * K / (2 * cell), m = Math.hypot(nx, 1, nz); nr.set([(nx / m + 1) * 127.5, (1 / m + 1) * 127.5, (nz / m + 1) * 127.5, 255], q * 4); }
+    await rest(); const nr = new Uint8Array(R * R * 4).fill(255), cell = SIZE / (R - 1), slope = K / (2 * cell);
+    for (let j = 0, o = 0; j < R; j++) { if (j % 160 === 159) await rest(); for (let i = 0; i < R; i++, o += 4) { const q = j * R + i, nx = (H[q - (i > 0)] - H[q + (i < R - 1)]) * slope, nz = (H[q - (j > 0 ? R : 0)] - H[q + (j < R - 1 ? R : 0)]) * slope, m = 127.5 / Math.sqrt(nx * nx + 1 + nz * nz);
+      nr[o] = nx * m + 127.5; nr[o + 1] = m + 127.5; nr[o + 2] = nz * m + 127.5; } }
     texture(0, gl.R16F, gl.RED, gl.FLOAT, H); texture(1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, nr);
-    P = { land: prog(LAND_V, LAND_F), sea: prog(SEA_V, SEA_F), snow: prog(SNOW_V, SNOW_F), dot: prog(DOT_V, DOT_F), fan: prog(FAN_V, FAN_F), body: prog(BODY_V, BODY_F) };
+    await rest();
     const G = innerWidth < 800 ? 300 : 460, v = new Float32Array(G * G * 2), ix = new Uint32Array((G - 1) ** 2 * 6); let k = 0;
     for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { v[k++] = (i / (G - 1) - .5) * SIZE * .996; v[k++] = (j / (G - 1) - .5) * SIZE * .996; } k = 0;
-    for (let j = 0; j < G - 1; j++) for (let i = 0; i < G - 1; i++) { const q = j * G + i; ix.set([q, q + G, q + 1, q + 1, q + G, q + G + 1], k); k += 6; }
-    geo.land = buffer(v, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW); geo.n = ix.length;
+    // The ground is cut into square tiles so that only the ones in view are drawn. Inside a tile the order is in strips 16 wide, so the graphics chip can reuse the corners it has just worked out.
+    geo.tiles = []; const T = 46, last = G - 1, at = i => (i / last - .5) * SIZE * .996, px2 = i => (i / last * .996 + .002) * (R - 1);
+    for (let tj = 0; tj < last; tj += T) { await rest(); for (let ti = 0; ti < last; ti += T) { const from = k, ei = Math.min(ti + T, last), ej = Math.min(tj + T, last); let lo = 1e9, hi = -1e9;
+      for (let b = ti; b < ei; b += 16) for (let j = tj; j < ej; j++) for (let i = b; i < Math.min(b + 16, ei); i++) { const q = j * G + i; ix[k++] = q; ix[k++] = q + G; ix[k++] = q + 1; ix[k++] = q + 1; ix[k++] = q + G; ix[k++] = q + G + 1; }
+      for (let j = Math.max(0, px2(tj) - 1 | 0); j <= Math.min(R - 1, px2(ej) + 2); j++) for (let i = Math.max(0, px2(ti) - 1 | 0); i <= Math.min(R - 1, px2(ei) + 2); i++) { const h = H[j * R + i]; if (h < lo) lo = h; if (h > hi) hi = h; }
+      geo.tiles.push({ from: from * 4, n: k - from, x: [at(ti), at(ei)], y: [lo * K, hi * K], z: [at(tj), at(ej)] }); } }
+    geo.land = buffer(v, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
     geo.sea = buffer(new Float32Array([-50, -50, 50, -50, -50, 50, 50, 50]), 2);
     geo.snow = buffer(Float32Array.from({ length: 700 * 3 }, Math.random), 3);
     const D = innerWidth < 800 ? 104 : 190, dots = new Float32Array(D * D * 3); k = 0; for (let j = 0; j < D; j++) for (let i = 0; i < D; i++) { dots[k++] = (i + Math.random()) / D * 2 - 1; dots[k++] = (j + Math.random()) / D * 2 - 1; dots[k++] = Math.random(); }
     geo.dot = buffer(dots, 3); geo.dots = D * D;
     geo.fan = buffer(Float32Array.from({ length: 33 * 2 * 8 }, (_, i) => { const q = i >> 1, row = q / 66 | 0, col = q % 66; return i % 2 ? (row + (col & 1)) / 4 : (col >> 1) / 32 - .5; }), 2); // four bands, so the beam bends over the ground
     for (const m in MODELS) { const d = model(MODELS[m]); geo[m] = buffer(d, 3); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); geo[m + 'N'] = d.length / 6; }
+    P = await built(shaders);
     gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; document.documentElement.classList.add('flat'); });
-    addEventListener('resize', () => dirty = true); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse[0] = e.clientX / innerWidth - .5; mouse[1] = e.clientY / innerHeight - .5; } }, { passive: true });
   }
 
   /* The survey under way: which one, how far along, and where the boat, satellite or drone is. */
@@ -250,7 +268,7 @@ const Dive = (() => {
   const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm = a => { const l = Math.hypot(...a); return a.map(v => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   let basis;
   function matrices(p, t, side) {
-    const w = cv.clientWidth, h = cv.clientHeight, asp = w / h, tall = asp < .95, fov = tall ? 52 : 40, f = 1 / Math.tan(fov * Math.PI / 360);
+    const w = vw, h = vh, asp = w / h, tall = asp < .95, fov = tall ? 52 : 40, f = 1 / Math.tan(fov * Math.PI / 360);
     const sx = tall ? 0 : side * .34, sy = tall ? (p[1] > 30 ? .5 : .4) : 0; // slide the picture sideways (or up, on phones) to leave room for text
     const F = norm(sub(t, p)), Rt = norm(cross(F, [0, 1, 0])), U = cross(Rt, F), nr = p[1] < 0 ? .05 : .8, fr = p[1] < 0 ? 140 : 420;
     basis = { p, F, Rt, U, f, asp, sx, sy };
@@ -258,7 +276,11 @@ const Dive = (() => {
     const Q = [f / asp, 0, 0, 0, 0, f, 0, 0, -sx, -sy, (fr + nr) / (nr - fr), -1, 0, 0, 2 * fr * nr / (nr - fr), 0];
     for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let i = 0; i < 4; i++) s += Q[i * 4 + r] * V[c * 4 + i]; M[c * 4 + r] = s; }
   }
-  const project = (X, Y, Z) => { const c = i => M[i] * X + M[i + 4] * Y + M[i + 8] * Z + M[i + 12], w = c(3); return w <= 0 ? null : [(c(0) / w * .5 + .5) * cv.clientWidth, (.5 - c(1) / w * .5) * cv.clientHeight, w]; };
+  const inView = t => { let out = 31; // a tile is skipped only when all eight of its corners are beyond the same side of the picture
+    for (let c = 0; c < 8 && out; c++) { const X = t.x[c & 1], Y = t.y[c >> 1 & 1], Z = t.z[c >> 2], g = i => M[i] * X + M[i + 4] * Y + M[i + 8] * Z + M[i + 12], w = g(3), a = g(0), b = g(1);
+      out &= (a < -w ? 1 : 0) | (a > w ? 2 : 0) | (b < -w ? 4 : 0) | (b > w ? 8 : 0) | (g(2) < -w ? 16 : 0); }
+    return !out; };
+  const project = (X, Y, Z) => { const c = i => M[i] * X + M[i + 4] * Y + M[i + 8] * Z + M[i + 12], w = c(3); return w <= 0 ? null : [(c(0) / w * .5 + .5) * vw, (.5 - c(1) / w * .5) * vh, w]; };
   function pick(cx, cy) { // where a tap on the screen meets the sea or the seabed
     const b = basis, nx = (cx / cv.clientWidth * 2 - 1 - b.sx) / b.f * b.asp, ny = (1 - cy / cv.clientHeight * 2 - b.sy) / b.f;
     const d = norm(b.F.map((v, i) => v + b.Rt[i] * nx + b.U[i] * ny)), under = b.p[1] < 0;
@@ -268,29 +290,29 @@ const Dive = (() => {
     return null; }
   function ping(X, Z) { const e = elevation(X, Z); pingS = { x: X, z: Z, t0: performance.now(), e }; dirty = true; return e; }
 
-  let last = 0, slow = 0, frames = 0;
+  let last = 0, slow = 0, frames = 0, t0 = 0;
   function draw(now) {
     if (!running) return; requestAnimationFrame(draw);
     if (still.matches && !dirty) return; dirty = false;
-    const dt = Math.min((now - last) / 1000, .1); last = now;
-    if (++frames > 20) { slow += dt > .04 ? 1 : -1; if (slow > 25) { scale = Math.max(.45, scale * .82); slow = 0; } slow = Math.max(slow, 0); } // ease off on slower phones
+    const dt = Math.min((now - last) / 1000, .1); last = now; t0 ||= now; vw = cv.clientWidth; vh = cv.clientHeight; // the waves start where the still picture shows them
+    if (++frames > 20) { slow += dt > (scale > .8 ? .027 : .04) ? 1 : -1; if (slow > 25) { scale = Math.max(.45, scale * .88); slow = 0; } slow = Math.max(slow, 0); } // fewer pixels on slower devices, a little at first and more only if it still struggles
     const ease = 1 - Math.exp(-dt * 5); for (const k of ['p', 't']) cam[k] = cam[k].map((v, i) => v + (view[k][i] - v) * ease); cam.side += (view.side - cam.side) * ease;
     for (const i of [0, 1]) sway[i] += ((still.matches ? 0 : mouse[i]) - sway[i]) * ease;
     survey(dt); const go = job.now;
     const D = Math.hypot(...sub(cam.t, cam.p)), rt = norm(cross(norm(sub(cam.t, cam.p)), [0, 1, 0])), p = cam.p.map((v, i) => v + rt[i] * sway[0] * D * .12); p[1] -= sway[1] * D * (p[1] > 0 ? .08 : .02);
     const floor = elevation(p[0], p[2]); if (p[1] < .6 && floor !== null) p[1] = Math.max(p[1], floor * K + .35); if (view.p[1] < 0 && p[1] > -.06 && p[1] < .2) p[1] = -.06;
     const under = p[1] < 0;
-    const p0 = p[1]; if (!under && cv.clientWidth < cv.clientHeight * .95) for (const i of [0, 1, 2]) p[i] = cam.t[i] + (p[i] - cam.t[i]) * (p0 > 30 && cv.clientWidth < 761 ? 1.5 : 1.22); // step back on tall screens
-    const dpr = Math.min(devicePixelRatio || 1, 1.6) * scale, w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const p0 = p[1]; if (!under && vw < vh * .95) for (const i of [0, 1, 2]) p[i] = cam.t[i] + (p[i] - cam.t[i]) * (p0 > 30 && vw < 761 ? 1.5 : 1.22); // step back on tall screens
+    const dpr = Math.min(devicePixelRatio || 1, 1.6) * scale, w = Math.round(vw * dpr), h = Math.round(vh * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h); matrices(p, cam.t, cam.side);
     const q = Math.exp(p[1] / 2.1), fog = under ? [.015 + .07 * q, .085 + .33 * q, .115 + .34 * q] : [.02, .215, .275];
     gl.clearColor(...fog, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     let pg = [0, 0, 0, 0]; if (pingS) { const t = still.matches ? 1.4 : (now - pingS.t0) / 1000, st = Math.max(0, 1 - t / (under ? 9 : 6)); if (st <= 0) pingS = null; else pg = [pingS.x, pingS.z, .1 + t * (under ? 3.4 : 13), Math.min(1, st * 1.8)]; }
     const J = SURVEYS[job.name], th = J ? J.deg * Math.PI / 180 : 0, reg = J ? [x(J.c[0]), z(J.c[1]), Math.cos(th), Math.sin(th)] : [0, 0, 1, 0], lit = J ? job.w : 0, head = go ? [Math.cos(go.yaw), Math.sin(go.yaw)] : [1, 0];
-    const use = o => { gl.useProgram(o.p); const u = o.u; u.uM && gl.uniformMatrix4fv(u.uM, false, M); u.uH && gl.uniform1i(u.uH, 0); u.uN && gl.uniform1i(u.uN, 1); u.uCam && gl.uniform3fv(u.uCam, p); u.uT && gl.uniform1f(u.uT, still.matches ? 3 : now / 1000 % 3600); u.uUnder && gl.uniform1f(u.uUnder, +under); u.uFog && gl.uniform3fv(u.uFog, fog); u.uFogD && gl.uniform1f(u.uFogD, .075); u.uPing && gl.uniform4fv(u.uPing, pg); u.uPx && gl.uniform1f(u.uPx, h);
+    const use = o => { gl.useProgram(o.p); const u = o.u; u.uM && gl.uniformMatrix4fv(u.uM, false, M); u.uH && gl.uniform1i(u.uH, 0); u.uN && gl.uniform1i(u.uN, 1); u.uCam && gl.uniform3fv(u.uCam, p); u.uT && gl.uniform1f(u.uT, still.matches ? 3 : 3 + (now - t0) / 1000 % 3600); u.uUnder && gl.uniform1f(u.uUnder, +under); u.uFog && gl.uniform3fv(u.uFog, fog); u.uFogD && gl.uniform1f(u.uFogD, .075); u.uPing && gl.uniform4fv(u.uPing, pg); u.uPx && gl.uniform1f(u.uPx, h);
       u.uReg && gl.uniform4fv(u.uReg, reg); u.uRun && gl.uniform4f(u.uRun, J ? J.L : 1, J ? J.sp : 1, J ? J.n : 0, job.prog); u.uMode && gl.uniform2f(u.uMode, J ? J.mode : 0, lit);
       u.uBoat && gl.uniform4f(u.uBoat, go?.x ?? 0, go?.z ?? 0, J?.size ?? 1, go?.kind === 'boat' ? go.w : 0); u.uDir && gl.uniform2fv(u.uDir, head); u.uVeh && go && gl.uniform3f(u.uVeh, go.x, go.y, go.z); };
-    gl.disable(gl.BLEND); use(P.land); gl.bindVertexArray(geo.land); gl.drawElements(gl.TRIANGLES, geo.n, gl.UNSIGNED_INT, 0);
+    gl.disable(gl.BLEND); use(P.land); gl.bindVertexArray(geo.land); for (const t of geo.tiles) if (inView(t)) gl.drawElements(gl.TRIANGLES, t.n, gl.UNSIGNED_INT, t.from);
     gl.enable(gl.BLEND); gl.depthMask(false); use(P.sea); gl.bindVertexArray(geo.sea); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (lit > 0) {
       if (J.mode !== 3 && J.mode !== 5) { use(P.dot); gl.bindVertexArray(geo.dot); gl.drawArrays(gl.POINTS, 0, geo.dots); }
@@ -304,6 +326,6 @@ const Dive = (() => {
     onFrame({ depth: Math.max(0, -p[1] / K), floor, lon: lonOf(p[0]), lat: latOf(p[2]), under, go });
     if (still.matches && Math.hypot(...sub(view.p, cam.p)) > .01) dirty = true;
   }
-  const run = on => { if (on && !running && gl && view) { running = true; dirty = true; last = performance.now(); requestAnimationFrame(draw); } else if (!on) running = false; };
-  return { init, setView, hurry(v) { rush = Math.max(rush, v); }, job, SURVEYS, run, pick, ping, project, elevation, x, z, K, get size() { return R; }, heights: () => H, lonOf, latOf, still, set onFrame(f) { onFrame = f; } };
+  const run = on => { wanted = on; if (on && !running && !lost && view) { running = true; dirty = true; last = performance.now(); requestAnimationFrame(draw); } else if (!on) running = false; };
+  return { init, refresh() { dirty = true; }, setView, hurry(v) { rush = Math.max(rush, v); }, job, SURVEYS, run, pick, ping, project, elevation, x, z, K, get size() { return R; }, heights: () => H, lonOf, latOf, still, set onFrame(f) { onFrame = f; } };
 })();

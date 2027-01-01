@@ -1,5 +1,5 @@
-/* Conversations Echo must get right. Run with: node tests/talks.mjs
-   Each line is what a visitor types and the topic Echo should answer with. "~" means it answers but says it isn't sure of every part;
+/* Conversations the assistant must get right. Run with: node tests/talks.mjs
+   Each line is what a visitor types and the topic it should answer with. "~" means it answers but says it isn't sure of every part;
    "none", "lost", "more" and "foreign" mean it gives no made-up answer and offers choices or contact details instead. */
 import '../chat-facts.js';
 const talks = [

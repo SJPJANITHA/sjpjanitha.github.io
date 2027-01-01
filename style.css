@@ -7,7 +7,14 @@
 html{scroll-behavior:smooth;background:var(--deep)}
 body{margin:0;color:#fff;font:400 17px/1.6 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 #sea{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-2;opacity:0;transition:opacity .8s}.ready #sea{opacity:1}
-.flat #sea{display:none}.flat body{background:linear-gradient(#0f5f69,#053746 30%,#041c26)}
+.flat :is(#sea,#track,#places,#sounding){display:none}.flat{background:linear-gradient(#0f5f69,#053746 30%,#041c26)}
+/* the opening picture: same size and place as the 3D scene, with a tiny blurred copy behind it for the first instant */
+#scene{position:fixed;inset:0;height:100vh;height:100lvh;z-index:-3;overflow:hidden;pointer-events:none;transition:opacity .5s}.away #scene{opacity:0}
+#scene::before,#scene img{content:"";position:absolute;left:67%;top:0;height:100%;width:auto;max-width:none;aspect-ratio:1480/1000;transform:translateX(-50%)}#scene::before{background:url(data:image/webp;base64,UklGRloBAABXRUJQVlA4IE4BAABwCACdASowACAAPkkii0SiogquAwAUAkJagCdOUE9zjq+LZIDcAaYAC6E1MfpvKbDa5tb6HAPviVeNSyA3TiiPgDHOsdtwGrGrughgAP7/Gztw/3rwJiKL0QLZEZHJveAvuLPTFgBO7eO5iGV4Ul5AAj87dXeDy0/ME/1+/dlf+nPO2+pfzC5Cyly/qav2q61tpDJsDtiKEGyeAIrnVTG1zirM4hPwoxDD65PdYpK8Y8XeOmM4wVpsbZuy0BryBn07a8P3bHzFxXQ2tg3bqs1y1HC5dxRRcYO399MQquvNeSCI8oKjHNUYUANpxzB/HAVnCg1gLR5NRblzG1vXxK+wDpvDy47YpsFTp7+F8Ou85CA+IxRSNHso9J39WIe12YffqtKE7gx6QgqK3NIotzSibutOTugUH+OubPZUukGdOkBVgc+GfLvdmzvu8SAA) 0 0/100% 100%}
+#scene img{opacity:0;transition:opacity .35s}#scene img.in,.flat #scene img{opacity:1}
+@media (min-width:761px) and (max-aspect-ratio:94/100){#scene::before,#scene img{left:50%;height:62%;aspect-ratio:1104/744}#scene::before{background-image:url(data:image/webp;base64,UklGRmABAABXRUJQVlA4IFQBAABQCACdASowACAAPkkgi0SiogquAwAUAkJbACdM5f6D6TvHoQA3l8GZhm8JjLMqirqkF3wIpdjouo21FNjLrLtu3v8Jx3EMCT1dBKAA/v8bPD+yf/4xR9z3Ju7DvUsJDOh+IIzRDrF8u2eLAvOTE4ET/MOv1Gw//ME+GkAK/dCRyaEdrzUHJFKvpyypYk8QLhoxsqrea+iW/SxhIgDF5zOj9aiOGOGyrvZEVu7vCGqTSXSA+tvPqPTMEeBuxfOuQttIOtBxnX0N5gFd+L5cXk55yM7wUMEl0zPkIfaltVVYwC3m/AqFSPOjBKO2IPYihpgDmklT1+L/Kjo4t2izJb++h3VikZc7trOx052HV6/8aLd01RIDbwMZbI2H8QyVX9zfgbN1zTxYN4S/PRhak2PH4Buj2pteJwSsKUf8e9oHHyCpLnc5OQ7O1O55+9NgmNAMVAAA)}}
+@media (max-width:760px) and (max-aspect-ratio:94/100){#scene::before,#scene img{left:50%;height:55%;aspect-ratio:956/710}#scene::before{background-image:url(data:image/webp;base64,UklGRk4BAABXRUJQVlA4IEIBAADQBwCdASowACQAPkkcjEQioaEXHAWYKASEsgBlFA3gQG4Y0wDpbgQ+1nQ5nBAV9wr/jn7khCwq2/2xStBYVM41vZyJ7HNQ8AD+/ocYsI417CUsaSFoymT0iXEoen8LtCruzSz/FDzW6+9m3//IMf6TGP/8lNN8E8TyUtjizmA01qQnN/d72l6LlMXJ9PWQZ+gr1y1gmM65iCd+J5ZWra4YwaDP2/joiZ4xYw3EE3ee9yE7Qd9Jd8TRKtsgW6crK22RjZxyRWEFiYKRlg/G6p1MEb8cG3ZBvdFe+L0E7qdk0Ev9pRX09/L6cNIE9ND8mo6IO++4SxZ/BcpThTrgJ0++3FvnX5ZlRjmOrK/fFTvJBQ3YWuPVB8TnwFuOaX4t10a+jSEq8zlundaR/2K9QfRi514054qU3E3ORkTG+Het7AAA)}}
+.flat #scene::before{display:none}.flat #scene img{-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}
 main{pointer-events:none}main :is(a,button,input,label,.stop,.sheet,fieldset,p,h1,h2,h3,li,[role=tabpanel]),.sheet{pointer-events:auto}
 h1,h2,h3{margin:0;font-weight:640;font-stretch:112%;line-height:1.06;letter-spacing:-.018em;text-wrap:balance}
 /* Charts set the names of water features in italics, so everything below the surface is italic too. */
@@ -37,6 +44,8 @@ header .btn{min-height:44px;padding:8px 14px;white-space:nowrap}#menu{display:no
 section{position:relative;padding:110px clamp(16px,4vw,56px);max-width:1440px;margin:auto}
 main>section,#log>section{min-height:100vh;min-height:100svh;display:grid;align-content:center;padding-right:clamp(210px,17vw,260px)}
 .text{max-width:620px}
+/* a soft shade keeps the opening words readable where the sun glints on the sea */
+@media(min-width:761px) and (min-aspect-ratio:19/20){#surface::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);background:linear-gradient(90deg,#053746d9,#053746cc 30%,#05374600 62%);-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}}
 :is(#hydai,#swath,#toolkit,#contact)::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);background:linear-gradient(90deg,#041c26cc 20%,#041c2622 85%);-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
 #surface .text{max-width:min(42vw,640px)}.hint{margin-top:22px;font-style:italic}
 /* the project being built now: a chart-buff plate with the real app rising out of it */
@@ -89,7 +98,7 @@ fieldset{border:0;padding:0;margin:30px 0 0}legend{font-weight:640;padding:0;mar
 .address{font-size:clamp(1.3rem,2.4vw,1.9rem);font-weight:640;user-select:all;overflow-wrap:anywhere}.links{display:flex;flex-wrap:wrap;gap:4px 28px;list-style:none;padding:0;margin:14px 0 0}.links a{display:flex;align-items:center;min-height:44px;font-weight:600}
 footer{background:var(--abyss);padding:26px clamp(16px,4vw,56px);display:flex;gap:10px 48px;flex-wrap:wrap;font-size:.875rem}footer p{margin:0}
 
-/* Echo, the assistant. Its button lives in the depth rail (on phones, under the header) so it never sits on the page's text. */
+/* Ask Janitha, the chat assistant. Its button lives in the depth rail (on phones, under the header) so it never sits on the page's text. */
 [hidden]{display:none!important}
 #ask{position:fixed;right:22px;bottom:22px;width:132px;min-height:46px;z-index:5;background:var(--pink);color:#2a0719;border:0;border-radius:2px;font:640 .94rem/1.2 Archivo,Arial,sans-serif;cursor:pointer;transition:background .15s}#ask:hover{background:#ffc3e2}
 #rail{padding-bottom:84px}
@@ -134,7 +143,7 @@ footer{background:var(--abyss);padding:26px clamp(16px,4vw,56px);display:flex;ga
   main>#surface{align-content:end;padding-bottom:48px;background:linear-gradient(transparent 34%,#053746d9 54%)}#surface .text{max-width:640px}
   #log>section{align-content:end;padding-bottom:9vh}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}#motion{display:none}}
 @media(max-width:400px){header{padding:0 12px;gap:8px}header .name{font-size:.94rem}header .btn,#menu{flex:none;font-size:.9rem;padding-inline:10px}}
 @media(max-width:350px){header .name{white-space:normal;line-height:1.15}}
 #toolkit::before{background:#041c26b8}
@@ -142,3 +151,35 @@ footer{background:var(--abyss);padding:26px clamp(16px,4vw,56px);display:flex;ga
 @media(min-width:761px) and (max-width:1020px) and (min-aspect-ratio:19/20){.now-shot{margin-top:-12px}}
 @media(min-width:761px) and (max-width:1020px) and (max-height:760px){#surface{padding-block:100px 36px}}
 @media(max-width:1020px){header{background:#053746fe}} /* a fully opaque bar makes some Chrome versions cut the same height off the bottom of the 3D view */
+
+/* Signal flags: email and profiles, hung from a line like the flags on a survey boat. In the rail on PCs, in the top bar on tablets, along the bottom on phones. */
+.flag{display:grid;place-items:center;flex:none;width:30px;height:36px;padding-bottom:5px;background:#fff;color:var(--ink);clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%);transform-origin:50% 0}.flag svg{display:block;width:18px;height:18px;fill:currentColor}
+.flag.mail{background:var(--buff)}.flag.linkedin{background:var(--shoal)}.flag.fiverr{background:#ffd3e8}
+a:is(:hover,:focus-visible)>.flag{animation:flutter .7s ease-in-out}@keyframes flutter{25%{transform:skewX(9deg) scaleY(1.06)}60%{transform:skewX(-7deg)}}
+#hail{display:flex;justify-content:space-between;align-self:stretch;margin-left:-4px;border-top:2px solid #fff}
+#hail a{position:relative;display:flex;justify-content:center;min-height:44px;text-decoration:none;color:#fff;font-weight:640;font-size:.875rem}
+#hail span{position:absolute;top:2px;right:0;padding:5px 10px;background:#fff;color:var(--ink);white-space:nowrap;opacity:0;visibility:hidden;transform:translateY(38px);pointer-events:none}#hail a:is(:hover,:focus-visible) span{opacity:1;visibility:visible}
+#contact .links{gap:10px 30px;margin-top:20px}#contact .links a{gap:12px;min-height:48px}#contact .flag{width:36px;height:43px}#contact .flag svg{width:21px;height:21px}
+#echo .links a:has(.flag){gap:9px}#echo .flag{display:grid;width:24px;height:29px;background:var(--ink);color:#fff}#echo .flag svg{width:14px;height:14px}
+@media(min-width:1021px){#rail{padding-top:184px}}
+@media(min-width:1021px) and (max-height:720px){#rail{padding-bottom:78px}}
+@media(min-width:1021px) and (max-height:640px){#rail{padding-top:176px}}
+@media(min-width:1021px) and (max-height:590px){#rail li a{min-height:25px}}
+@media(max-width:1020px){#hail{order:1;align-self:center;margin:0 6px 0 0;gap:2px;height:44px}#hail a{width:40px}header>#menu{order:2}header>.btn{order:3}}
+@media(max-width:620px){
+  #hail{position:fixed;inset:auto 0 0;margin:0;gap:0;height:52px;background:#053746fe}
+  #hail a{flex:1;width:auto;align-items:center;gap:7px;padding:0 2px}#hail .flag{align-self:flex-start;width:28px;height:34px}#hail .flag svg{width:16px;height:16px}
+  #hail span,#hail a:is(:hover,:focus-visible) span{position:static;padding:0;background:none;color:#fff;opacity:1;visibility:visible;transform:none}
+  main>#surface{padding-bottom:78px}#log>section{padding-bottom:calc(9vh + 52px)}footer{padding-bottom:78px}html{scroll-padding-bottom:52px}
+}
+@media(max-width:620px) and (max-height:700px){main>#surface{padding-bottom:66px}}
+@media(max-width:380px){#hail a{gap:5px;font-size:.8rem}#hail .flag{width:25px}}
+@media(max-width:620px){#contact .links{gap:10px 16px}#contact .links a{gap:9px}#contact .flag{width:32px;height:39px}#contact .flag svg{width:19px;height:19px}}
+
+/* Pause motion: under the section list on PCs, inside the menu on tablets and phones */
+#motion{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;min-height:32px;margin-top:6px;padding:0;background:none;border:0;color:#fff;font:600 .875rem/1.2 Archivo,Arial,sans-serif;cursor:pointer}#motion:hover span{text-decoration:underline;text-underline-offset:.25em}
+#motion i{width:10px;height:12px;border:solid var(--pink);border-width:0 3.5px}.paused #motion i{width:0;border-width:6px 0 6px 10px;border-color:transparent transparent transparent var(--pink)}
+.paused{scroll-behavior:auto}.paused *,.paused *::before,.paused *::after{transition:none!important;animation:none!important}
+@media(min-width:1021px){#rail li a{min-height:clamp(24px,calc((100vh - 392px)/10),38px)}}
+@media(max-width:1020px){#rail:not(.open) #motion{display:none}#rail.open #motion{min-height:48px;margin:0 0 14px;font-size:1.1rem}}
+@media(prefers-reduced-motion:reduce){#rail.open #motion,#motion{display:none}}

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Only this site's own files may run or load here. If the small script after the opening picture changes, its sha256 must change too: tests/page.mjs checks it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rzQE5aJaxh4PJWrBGti60RVvrupx/sbRpqK3+PtpvrE='; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Janitha Samaraweera, hydrographic and land surveyor</title>
 <meta name="description" content="Practical geospatial solutions by Janitha Samaraweera: bathymetric maps, web maps and custom tools for marine and land projects.">
@@ -15,10 +17,14 @@
 <meta property="og:description" content="Bathymetric maps, web maps and custom geospatial tools that solve real problems.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23053746'/%3E%3Cpath d='M16 5v5M16 10L5 27M16 10l11 17M16 10v17' stroke='%23fff' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="preload" href="seabed.webp?v=2" as="image" type="image/webp" fetchpriority="low">
 </head>
 <body>
+<svg hidden><symbol id="i-mail" viewBox="0 0 24 24"><path d="M2.2 4h19.6L12 12.3zM1 5.6V20h22V5.6L12 15z"/></symbol><symbol id="i-linkedin" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></symbol><symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="i-fiverr" viewBox="-.3 7.6 8.6 8.6"><path d="M.908 15.44H2.51v-3.558h1.524v3.558h1.591v-4.874H2.51v-.302c0-.332.235-.536.606-.536h.918V8.412H2.85c-1.162 0-1.943.712-1.943 1.755v.4H0v1.316h.908v3.558zM7.9 14.52a.93.93 0 1 1-1.86 0 .93.93 0 0 1 1.86 0z"/></symbol></svg>
 <a class="skip" href="#about">Skip to content</a>
+<!-- The opening view as a picture, lined up with the live 3D scene that replaces it a moment later -->
+<picture id="scene" aria-hidden="true"><source media="(max-width:760px) and (max-aspect-ratio:94/100)" srcset="img/scene-phone.webp" width="956" height="710"><source media="(min-width:761px) and (max-aspect-ratio:94/100)" srcset="img/scene-tablet.webp" width="1104" height="744"><img src="img/scene-wide.webp" width="1480" height="1000" alt="" fetchpriority="high" decoding="async"></picture><script>{const i=document.querySelector('#scene img'),f=()=>i.className='in';i.complete&&i.naturalWidth?f():i.onload=f}</script>
 <canvas id="sea" aria-hidden="true"></canvas>
 <div id="places" aria-hidden="true"></div>
 <div id="sounding" role="status"></div>
@@ -28,8 +34,10 @@
   <a class="name" href="#surface">Janitha Samaraweera</a>
   <button id="menu" aria-expanded="false" aria-controls="rail">Menu</button>
   <a class="btn" href="#contact">Contact me</a>
+  <!-- Signal flags: the ways to reach Janitha, flying in every section -->
+  <nav id="hail" aria-label="Email and profiles"><a aria-label="Email" href="mailto:sjpjanitha@gmail.com"><i class="flag mail"><svg aria-hidden="true"><use href="#i-mail"/></svg></i><span>Email</span></a><a aria-label="LinkedIn" href="https://www.linkedin.com/in/janitha-samaraweera-445bb4224/" target="_blank" rel="noopener"><i class="flag linkedin"><svg aria-hidden="true"><use href="#i-linkedin"/></svg></i><span>LinkedIn</span></a><a aria-label="GitHub" href="https://github.com/SJPJANITHA" target="_blank" rel="noopener"><i class="flag github"><svg aria-hidden="true"><use href="#i-github"/></svg></i><span>GitHub</span></a><a aria-label="Fiverr" href="https://www.fiverr.com/luckyy_j" target="_blank" rel="noopener"><i class="flag fiverr"><svg aria-hidden="true"><use href="#i-fiverr"/></svg></i><span>Fiverr</span></a></nav>
 </header>
-<nav id="rail" aria-label="Sections"><p id="depth" aria-hidden="true"><span>Surface</span></p><ul></ul></nav>
+<nav id="rail" aria-label="Sections"><p id="depth" aria-hidden="true"><span>Surface</span></p><ul></ul><button type="button" id="motion"><i aria-hidden="true"></i><span>Pause motion</span></button></nav>
 
 <main>
 <section id="surface" data-cam="surface" data-side="1" data-nav="Surface">
@@ -39,7 +47,7 @@
     <p class="acts"><a class="btn" href="#services">See what I can do for you</a></p>
     <a class="now" href="#hydai" aria-label="Building now: HyDAI LK, a survey office in one browser tab. See how it works">
       <span class="now-text"><span class="now-tag">Building now</span><strong>HyDAI LK</strong><span class="now-line">A survey office in one browser tab</span><span class="now-stages"></span></span>
-      <span class="now-shot"><img src="img/hydai-plan.webp" width="838" height="1520" alt=""></span>
+      <span class="now-shot"><img src="img/hydai-plan.webp" srcset="img/hydai-plan-420.webp 420w, img/hydai-plan.webp 838w" sizes="(max-width:760px) 104px, 178px" width="838" height="1520" alt=""></span>
     </a>
     <p class="hint">Scroll to dive. Tap the sea to take a sounding.</p>
   </div>
@@ -47,7 +55,7 @@
 
 <section id="about" data-cam="about" data-side="1" data-nav="About">
   <div class="about">
-    <img src="img/janitha.jpg" width="1000" height="1000" alt="Janitha Samaraweera, smiling, in a dark blazer and light blue shirt">
+    <img loading="lazy" src="img/janitha-640.webp" srcset="img/janitha-300.webp 300w, img/janitha-640.webp 640w" sizes="(max-width:760px) 112px, 290px" width="640" height="640" alt="Janitha Samaraweera, smiling, in a dark blazer and light blue shirt">
     <div class="text">
       <h2>From field problems to working geospatial tools</h2>
       <p>Good geospatial work starts with a real problem: a site to plan, a messy file, a survey with gaps. I find what is missing, then build the map, workflow or tool that fixes it.</p>
@@ -120,7 +128,7 @@
       <div role="tabpanel" id="stage" tabindex="0"></div>
       <p class="acts"><a class="btn" href="https://hydai-lk.netlify.app/" target="_blank" rel="noopener">Open HyDAI LK</a><a class="link" href="#contact" data-need="A demo of HyDAI LK">Ask me for a demo</a></p>
     </div>
-    <figure><img id="shot" width="838" height="1520" src="img/hydai-plan.webp" alt=""></figure>
+    <figure><img loading="lazy" id="shot" sizes="330px" srcset="img/hydai-plan-420.webp 420w, img/hydai-plan.webp 838w" width="838" height="1520" src="img/hydai-plan.webp" alt=""></figure>
   </div>
 </section>
 
@@ -188,22 +196,23 @@
     <fieldset><legend>I’m looking for</legend><div id="needs"></div></fieldset>
     <p class="acts"><a class="btn" id="mail" href="mailto:sjpjanitha@gmail.com">Write the email</a><button class="link" id="copy">Copy my address</button></p>
     <p class="address">sjpjanitha@gmail.com</p>
-    <ul class="links"><li><a href="https://www.linkedin.com/in/janitha-samaraweera-445bb4224/" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="https://github.com/SJPJANITHA" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://www.fiverr.com/luckyy_j" target="_blank" rel="noopener">Fiverr</a></li></ul>
+    <ul class="links"><li><a href="https://www.linkedin.com/in/janitha-samaraweera-445bb4224/" target="_blank" rel="noopener"><i class="flag linkedin"><svg aria-hidden="true"><use href="#i-linkedin"/></svg></i>LinkedIn</a></li><li><a href="https://github.com/SJPJANITHA" target="_blank" rel="noopener"><i class="flag github"><svg aria-hidden="true"><use href="#i-github"/></svg></i>GitHub</a></li><li><a href="https://www.fiverr.com/luckyy_j" target="_blank" rel="noopener"><i class="flag fiverr"><svg aria-hidden="true"><use href="#i-fiverr"/></svg></i>Fiverr</a></li></ul>
   </div>
 </section>
 </main>
 <footer><p>© 2027 Janitha Samaraweera</p><p>The seabed on this page is real: open elevation data from NOAA (ETOPO1) and USGS, served as Terrain Tiles. Heights are exaggerated about 11 times. The survey runs are simulated, and boats, drones and satellites are not to scale. Not for navigation.</p></footer>
-<button id="ask" aria-expanded="false" aria-controls="echo">Ask a question</button>
-<div id="greet" hidden><button id="greet-open">Hello. Have a survey, map or software question? Ask me and I’ll answer right away.</button><button id="greet-x">Dismiss</button></div>
+<button id="ask" aria-expanded="false" aria-controls="echo">Ask Janitha</button>
+<div id="greet" hidden><button id="greet-open">Hello. I’m Janitha’s automatic assistant. Have a survey, map or software question? I’ll answer right away.</button><button id="greet-x">Dismiss</button></div>
 <section id="echo" role="dialog" aria-labelledby="echo-name" tabindex="-1" hidden>
-  <div class="echo-top"><p><strong id="echo-name">Echo</strong>Automatic assistant, not Janitha</p><button id="echo-x">Close</button></div>
+  <div class="echo-top"><p><strong id="echo-name">Ask Janitha</strong>Automatic assistant, not Janitha in person</p><button id="echo-x">Close</button></div>
   <div id="talk" role="log" aria-live="polite"></div>
   <form id="say"><input id="q" maxlength="600" autocomplete="off" enterkeyhint="send" aria-label="Your question" placeholder="Type your question"><button>Send</button></form>
-  <div class="echo-foot"><button id="note" class="link">Contact Janitha</button><p>Echo works inside this page. What you type isn’t sent to anyone.</p></div>
+  <div class="echo-foot"><button id="note" class="link">Contact Janitha</button><p>This assistant works inside this page. What you type isn’t sent to anyone.</p></div>
 </section>
-<script src="dive.js"></script>
-<script src="site.js"></script>
-<script src="chat-facts.js"></script>
-<script src="chat.js"></script>
+<!-- Raise the number after ?v= on every file, here and in dive.js, whenever the site changes, so browsers never mix old and new files -->
+<script src="dive.js?v=2"></script>
+<script src="site.js?v=2"></script>
+<script src="chat-facts.js?v=2"></script>
+<script src="chat.js?v=2"></script>
 </body>
 </html>

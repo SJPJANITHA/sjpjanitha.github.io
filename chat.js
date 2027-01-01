@@ -1,4 +1,4 @@
-/* Echo, the assistant. Every answer comes from chat-facts.js and is worked out here in the page: nothing typed is sent or saved anywhere.
+/* "Ask Janitha", the chat assistant (called echo in the code). Every answer comes from chat-facts.js and is worked out here in the page: nothing typed is sent or saved anywhere.
    Visitors who want to write get Janitha's email, LinkedIn, Fiverr and GitHub. */
 {
   const $ = s => document.querySelector(s), box = $('#echo'), talk = $('#talk'), ask = $('#ask'), greet = $('#greet'), q = $('#q'), phone = matchMedia('(max-width:760px)');
@@ -7,6 +7,7 @@
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const link = (text, href) => { const a = el('a', '', text); a.href = href; if (/^https/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
+  const flag = (name, a) => { a.insertAdjacentHTML('afterbegin', `<i class="flag ${name}"><svg aria-hidden="true"><use href="#i-${name}"/></svg></i>`); return a; };
   const button = (text, run) => { const b = el('button', '', text); b.type = 'button'; b.onclick = run; return b; };
   const toEnd = () => { const m = [...talk.querySelectorAll('.me')].at(-1); talk.scrollTo({ top: m && talk.scrollHeight - m.offsetTop > talk.clientHeight ? m.offsetTop - 14 : talk.scrollHeight, behavior: 'instant' }); }; // keep the question in view above its answer
   const say = (who, text) => talk.append(el('p', who, text));
@@ -26,7 +27,7 @@
       copy.textContent = ok ? 'Copied' : 'Selected, now copy it'; setTimeout(() => { copy.textContent = 'Copy'; }, 2500);
     }); copy.setAttribute('aria-label', 'Copy the email address'); copy.setAttribute('aria-live', 'polite');
     mail.append(at, copy);
-    row.append(link('Write an email', `mailto:${MAIL}?subject=${encodeURIComponent('Project enquiry')}&body=${encodeURIComponent('Hello Janitha,\n\n' + (typed ? typed + '\n\n' : '') + 'Where the site is:\nWhat data I have:\nWhat I need:\n')}`), ...WAYS.map(w => link(...w)));
+    row.append(flag('mail', link('Write an email', `mailto:${MAIL}?subject=${encodeURIComponent('Project enquiry')}&body=${encodeURIComponent('Hello Janitha,\n\n' + (typed ? typed + '\n\n' : '') + 'Where the site is:\nWhat data I have:\nWhat I need:\n')}`)), ...WAYS.map(w => flag(w[0].toLowerCase(), link(...w))));
     c.append(mail, row); talk.append(c);
   };
 
