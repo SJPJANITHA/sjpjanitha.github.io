@@ -208,7 +208,7 @@ const Dive = (() => {
     return begin();
   }
   async function load() { // everything the graphics chip holds
-    const im = new Image(); im.src = 'seabed.webp?v=2'; const ground = im.decode(); ground.catch(() => {});
+    const im = new Image(); im.src = 'seabed.webp?v=3'; const ground = im.decode(); ground.catch(() => {});
     const shaders = { land: prog(LAND_V, LAND_F), sea: prog(SEA_V, SEA_F), snow: prog(SNOW_V, SNOW_F), dot: prog(DOT_V, DOT_F), fan: prog(FAN_V, FAN_F), body: prog(BODY_V, BODY_F) };
     await ground; R = im.width;
     const flat = document.createElement('canvas'); flat.width = flat.height = R; const c2 = flat.getContext('2d', { willReadFrequently: true }); c2.drawImage(im, 0, 0); const px = c2.getImageData(0, 0, R, R).data;
